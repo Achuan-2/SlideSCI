@@ -694,8 +694,13 @@ namespace SlideSCI
     }
 }
 
+        private bool handlingSelectionChange;
+
         private void App_WindowSelectionChange(Selection Sel)
         {
+            // 读取选区和刷新面板时，Office 可能同步派发新的选区事件。
+            if (handlingSelectionChange) return;
+            handlingSelectionChange = true;
             try
             {
                 if (Sel.Type != PpSelectionType.ppSelectionShapes)
@@ -740,6 +745,7 @@ namespace SlideSCI
             {
                 // Ignore any potential COM errors during selection change
             }
+            finally { handlingSelectionChange = false; }
         }
 
         private Shape GetFirstSelectedShape(Selection sel)

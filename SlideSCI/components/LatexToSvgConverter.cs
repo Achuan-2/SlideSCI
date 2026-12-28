@@ -72,11 +72,16 @@ namespace SlideSCI
         private void EnsureInitialized()
         {
             if (_engine != null) return;
-            var engine = new Engine(options => options
-                .TimeoutInterval(TimeSpan.FromSeconds(15))
-                .CancellationToken(_shutdown.Token)
-                .LimitMemory(256 * 1024 * 1024)
-                .LimitRecursion(512));
+            var engine = new Engine(options =>
+            {
+                // 递归层数限制无法反映 Office 当前线程的剩余栈空间。
+                options.Constraints.StackOverflowGuard = true;
+                options
+                    .TimeoutInterval(TimeSpan.FromSeconds(15))
+                    .CancellationToken(_shutdown.Token)
+                    .LimitMemory(256 * 1024 * 1024)
+                    .LimitRecursion(512);
+            });
             try
             {
                 using (Stream stream = typeof(LatexToSvgConverter).Assembly.GetManifestResourceStream(ScriptResourceName))

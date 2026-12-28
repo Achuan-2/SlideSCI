@@ -101,11 +101,16 @@ namespace SlideSCI
         private void EnsureInitialized()
         {
             if (_engine != null) return;
-            Engine engine = new Engine(options => options
-                .TimeoutInterval(TimeSpan.FromSeconds(5))
-                .CancellationToken(_shutdown.Token)
-                .LimitMemory(64 * 1024 * 1024)
-                .LimitRecursion(256));
+            Engine engine = new Engine(options =>
+            {
+                // 递归层数限制无法反映 Office 当前线程的剩余栈空间。
+                options.Constraints.StackOverflowGuard = true;
+                options
+                    .TimeoutInterval(TimeSpan.FromSeconds(5))
+                    .CancellationToken(_shutdown.Token)
+                    .LimitMemory(64 * 1024 * 1024)
+                    .LimitRecursion(256);
+            });
             try
             {
                 engine.Execute(_script ?? ReadBundledScript(), "katex.min.js");

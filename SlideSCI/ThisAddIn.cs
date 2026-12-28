@@ -92,7 +92,6 @@ namespace SlideSCI
         {
             LatexSvgConverter = new LatexToSvgConverter();
             LatexMathMlConverter = new LatexMathMlConverter();
-            LatexMathMlConverter.WarmUpAsync();
             ZoomGuideLines = new ZoomGuideLineTracker(Application);
             mediaFileDrops = new MediaFileDropTracker(Application);
         }

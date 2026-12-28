@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
 using Newtonsoft.Json;
@@ -74,6 +75,7 @@ internal static class EmbeddedMathMlHarness
             Assert(chinese.InnerText.Contains("中文"), "Chinese text was lost.");
             AssertFails(() => converter.ConvertLatexToMathMl(@"\frac{a}{"), "Invalid TeX was accepted.");
             Assert(Count(converter.ConvertLatexToMathMl("x^2"), "msup") == 1, "Engine did not recover after invalid TeX.");
+            VerifyLimitedStack(converter.ConvertLatexToMathMl);
             string[] defined = converter.ConvertLatexToMathMl(new[] { @"\newcommand{\onlyhere}{x}\onlyhere", @"\onlyhere" });
             Assert(defined[1].Contains(">x</mi>"), "Macros failed inside one batch.");
             AssertFails(() => converter.ConvertLatexToMathMl(@"\onlyhere"), "Macros leaked into a later request.");
@@ -133,7 +135,7 @@ internal static class EmbeddedMathMlHarness
                 .Select(index => Task.Run(() => converter.ConvertLatexToSvg("x^{" + index + "}"))).ToArray();
             string[] outputs = Task.WhenAll(concurrent).GetAwaiter().GetResult();
             Assert(outputs.Distinct().Count() == 3, "Concurrent SVG responses were mixed.");
-            converter.ConvertLatexToSvg("y^3");
+            VerifyLimitedStack(converter.ConvertLatexToSvg);
         }
         finally { converter.Dispose(); converter.Dispose(); }
         AssertFails(() => converter.ConvertLatexToSvg("x"), "Disposed SVG engine was reused.");
@@ -145,6 +147,25 @@ internal static class EmbeddedMathMlHarness
         File.WriteAllText(Path.Combine(directory, "timings.json"), json);
         Console.WriteLine(json);
         Console.WriteLine("Passed embedded MathJax SVG on .NET Framework with empty PATH, advanced formulas, error recovery, macro isolation, concurrency, and disposal.");
+    }
+
+    // #80: exercise a constrained STA in the standalone test process, never in PowerPoint.
+    private static void VerifyLimitedStack(Func<string, string> convert)
+    {
+        Exception failure = null;
+        var thread = new Thread(() =>
+        {
+            try { convert(new string('{', 20) + "x" + new string('}', 20)); }
+            catch (Exception ex) { failure = ex; }
+        }, 256 * 1024);
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        // A runtime with more stack headroom may also render the formula successfully.
+        if (failure != null && !failure.Message.Contains("Maximum call stack size exceeded"))
+            throw new InvalidOperationException("Unexpected limited-stack error.", failure);
+        Assert(!string.IsNullOrEmpty(convert("y^3")), "Engine did not recover after limited-stack conversion.");
+        Console.WriteLine("Limited-stack STA survived: " + (failure?.Message ?? "rendered"));
     }
 
     private static int Count(string math, string name)

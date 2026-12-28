@@ -89,8 +89,7 @@ namespace SlideSCI
 
         public static IList<ZoomImageExistingObjects> ReadExisting(PowerPoint.Slide slide, PowerPoint.Shape picture)
         {
-            var discovered = new Dictionary<string, GroupBuilder>(StringComparer.OrdinalIgnoreCase);
-            foreach (PowerPoint.Shape shape in slide.Shapes) DiscoverShapeLinks(shape, false, discovered);
+            var discovered = DiscoverSlideLinks(slide);
             var result = new List<ZoomImageExistingObjects>();
             var reservedNames = new HashSet<string>(discovered.Values.Where(group => group.Picture != null &&
                 group.Picture.Id == picture.Id && !string.IsNullOrEmpty(group.DisplayName)).Select(group => group.DisplayName));
@@ -274,12 +273,7 @@ namespace SlideSCI
 
         private void DiscoverGroups(PowerPoint.Slide slide)
         {
-            var discovered = new Dictionary<string, GroupBuilder>(StringComparer.OrdinalIgnoreCase);
-            foreach (PowerPoint.Shape shape in slide.Shapes)
-            {
-                DiscoverShapeLinks(shape, false, discovered);
-            }
-
+            var discovered = DiscoverSlideLinks(slide);
             var previous = new Dictionary<string, TrackedGroup>(StringComparer.OrdinalIgnoreCase);
             foreach (TrackedGroup group in groups) previous[group.Key] = group;
             // 旧版可能让多个放大图共用一个矩形；仍有放大图使用时保留它。
@@ -331,6 +325,26 @@ namespace SlideSCI
             groups.AddRange(updated);
         }
 
+        private static Dictionary<string, GroupBuilder> DiscoverSlideLinks(PowerPoint.Slide slide)
+        {
+            var discovered = new Dictionary<string, GroupBuilder>(StringComparer.OrdinalIgnoreCase);
+            // 保留原来的深度优先顺序，避免嵌套组合在定时扫描时耗尽 Office 线程栈。
+            var pending = new Stack<PowerPoint.Shape>();
+            foreach (PowerPoint.Shape root in slide.Shapes)
+            {
+                pending.Push(root);
+                while (pending.Count > 0)
+                {
+                    PowerPoint.Shape shape = pending.Pop();
+                    DiscoverShapeLinks(shape, shape != root, discovered);
+                    if (shape.Type != Office.MsoShapeType.msoGroup || ScaleBarService.IsScaleGroup(shape)) continue;
+                    var children = shape.GroupItems;
+                    for (int i = children.Count; i >= 1; i--) pending.Push(children[i]);
+                }
+            }
+            return discovered;
+        }
+
         private static void DiscoverShapeLinks(PowerPoint.Shape shape, bool inGroup,
             Dictionary<string, GroupBuilder> discovered)
         {
@@ -346,10 +360,6 @@ namespace SlideSCI
                 }
                 builder.Add(shape, tags.Value(i));
                 builder.HasGroupedShapes |= inGroup;
-            }
-            if (shape.Type == Office.MsoShapeType.msoGroup && !ScaleBarService.IsScaleGroup(shape))
-            {
-                foreach (PowerPoint.Shape child in shape.GroupItems) DiscoverShapeLinks(child, true, discovered);
             }
         }
 
