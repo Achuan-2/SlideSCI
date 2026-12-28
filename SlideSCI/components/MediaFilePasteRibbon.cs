@@ -61,6 +61,7 @@ namespace SlideSCI
             if (pasting) return;
             try
             {
+                if (!Properties.Settings.Default.RecordMediaPathOnPaste) return;
                 if (!Clipboard.ContainsFileDropList()) return;
                 string[] paths = Clipboard.GetFileDropList().Cast<string>().ToArray();
                 if (paths.Length == 0 || !paths.All(MediaSourceInsertion.IsSupportedMediaFile)) return;

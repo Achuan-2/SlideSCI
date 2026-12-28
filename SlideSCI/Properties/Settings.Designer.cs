@@ -205,6 +205,17 @@ namespace SlideSCI.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool RecordMediaPathOnPaste {
+            get {
+                return ((bool)(this["RecordMediaPathOnPaste"]));
+            }
+            set {
+                this["RecordMediaPathOnPaste"] = value;
+            }
+        }
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("True")]
         public bool ToggleBackground {
             get {

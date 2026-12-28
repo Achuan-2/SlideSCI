@@ -131,6 +131,7 @@ namespace SlideSCI
             this.codeGroup = this.Factory.CreateRibbonGroup();
             this.toggleBackgroundCheckBox = this.Factory.CreateRibbonCheckBox();
             this.group2 = this.Factory.CreateRibbonGroup();
+            this.recordMediaPathOnPaste = this.Factory.CreateRibbonCheckBox();
             this.insertPicturesWithSourceButton = this.Factory.CreateRibbonButton();
             this.openPictureSourceLocationButton = this.Factory.CreateRibbonButton();
             this.imgAutoAlign = this.Factory.CreateRibbonButton();
@@ -253,6 +254,7 @@ namespace SlideSCI
             // 
             this.pictureSourcesGroup.Items.Add(this.insertPicturesWithSourceButton);
             this.pictureSourcesGroup.Items.Add(this.openPictureSourceLocationButton);
+            this.pictureSourcesGroup.Items.Add(this.recordMediaPathOnPaste);
             this.pictureSourcesGroup.Label = "图片来源";
             this.pictureSourcesGroup.Name = "pictureSourcesGroup";
             // 
@@ -641,6 +643,13 @@ namespace SlideSCI
             this.group2.Label = "关于";
             this.group2.Name = "group2";
             // 
+            // recordMediaPathOnPaste
+            //
+            this.recordMediaPathOnPaste.Label = "粘贴时记录路径";
+            this.recordMediaPathOnPaste.Name = "recordMediaPathOnPaste";
+            this.recordMediaPathOnPaste.SuperTip = "从资源管理器粘贴图片或视频文件时，将原文件路径写入替代文字。关闭后使用 PowerPoint 原生粘贴，不影响手动插入和拖放。";
+            this.recordMediaPathOnPaste.Click += new Microsoft.Office.Tools.Ribbon.RibbonControlEventHandler(this.RecordMediaPathOnPaste_Click);
+            //
             // insertPicturesWithSourceButton
             // 
             this.insertPicturesWithSourceButton.Label = "插入图片";
@@ -648,8 +657,7 @@ namespace SlideSCI
             this.insertPicturesWithSourceButton.OfficeImageId = "PictureInsertFromFile";
             this.insertPicturesWithSourceButton.ScreenTip = "插入图片";
             this.insertPicturesWithSourceButton.ShowImage = true;
-            this.insertPicturesWithSourceButton.SuperTip = "支持一次选择多张图片，完整文件路径会自动写入各图片的替代文字，并随 PPT 保存。从资源管理器复制图片或视频文件后，在 PPT 普通视图的幻灯片中按 Ctrl+V" +
-    " 或使用普通“粘贴”，也会自动记录路径；直接拖入幻灯片也支持记录。并支持16位TIFF的显示。";
+            this.insertPicturesWithSourceButton.SuperTip = "支持一次选择多张图片，完整文件路径会自动写入各图片的替代文字，并随 PPT 保存。直接拖入幻灯片也会记录路径。支持 16 位 TIFF。";
             this.insertPicturesWithSourceButton.Click += new Microsoft.Office.Tools.Ribbon.RibbonControlEventHandler(this.InsertPicturesWithSource_Click);
             // 
             // openPictureSourceLocationButton
@@ -1472,6 +1480,7 @@ namespace SlideSCI
 
         internal Microsoft.Office.Tools.Ribbon.RibbonTab tab2;
         internal Microsoft.Office.Tools.Ribbon.RibbonGroup pictureSourcesGroup;
+        internal Microsoft.Office.Tools.Ribbon.RibbonCheckBox recordMediaPathOnPaste;
         internal Microsoft.Office.Tools.Ribbon.RibbonButton insertPicturesWithSourceButton;
         internal Microsoft.Office.Tools.Ribbon.RibbonButton openPictureSourceLocationButton;
         internal Microsoft.Office.Tools.Ribbon.RibbonButton scaleBarButton;

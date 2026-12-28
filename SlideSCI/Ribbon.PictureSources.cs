@@ -10,6 +10,12 @@ namespace SlideSCI
 {
     public partial class Ribbon1
     {
+        private void RecordMediaPathOnPaste_Click(object sender, RibbonControlEventArgs e)
+        {
+            Properties.Settings.Default.RecordMediaPathOnPaste = recordMediaPathOnPaste.Checked;
+            Properties.Settings.Default.Save();
+        }
+
         private void InsertPicturesWithSource_Click(object sender, RibbonControlEventArgs e)
         {
             try

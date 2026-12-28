@@ -186,6 +186,7 @@ namespace SlideSCI
             imgAutoAlignAlignTypeDropDown.SelectedItemIndex = Properties.Settings.Default.imgAutoAlignAlignType;
             excludeTextcheckBox.Checked = Properties.Settings.Default.imgAutoAlighExcludeText;
             // insertMarkdown
+            recordMediaPathOnPaste.Checked = Properties.Settings.Default.RecordMediaPathOnPaste;
             toggleBackgroundCheckBox.Checked = Properties.Settings.Default.ToggleBackground;
 
             // Add event handlers for text changed events
